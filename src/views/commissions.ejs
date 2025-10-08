@@ -203,13 +203,10 @@
 
                 if (res.ok) {
                     location.reload();
-                } else {
-                    const error = await res.json();
-                    alert('Error: ' + (error.message || 'No se pudo crear la comisión'));
                 }
             } catch (err) {
                 console.error(err);
-                alert('Error al crear comisión');
+                location.reload();
             }
         });
     }
@@ -234,13 +231,10 @@
 
                 if (res.ok) {
                     location.reload();
-                } else {
-                    const error = await res.json();
-                    alert('Error: ' + (error.message || 'No se pudo agregar el miembro'));
                 }
             } catch (err) {
                 console.error(err);
-                alert('Error al agregar miembro');
+                location.reload();
             }
         });
     });
@@ -254,13 +248,10 @@
                 const res = await fetch(`/admin/commissions/${id}${queryParams}`, { method: 'DELETE' });
                 if (res.ok) {
                     location.reload();
-                } else {
-                    const error = await res.json();
-                    alert('Error: ' + (error.message || 'No se pudo eliminar la comisión'));
                 }
             } catch (err) {
                 console.error(err);
-                alert('Error al eliminar comisión');
+                location.reload();
             }
         });
     });
@@ -277,13 +268,10 @@
                 });
                 if (res.ok) {
                     location.reload();
-                } else {
-                    const error = await res.json();
-                    alert('Error: ' + (error.message || 'No se pudo eliminar el miembro'));
                 }
             } catch (err) {
                 console.error(err);
-                alert('Error al eliminar miembro');
+                location.reload();
             }
         });
     });

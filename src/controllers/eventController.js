@@ -53,26 +53,31 @@ exports.getEvents = async (req, res) => {
     
     if (validateObjectId(cooperativaId)) {
       const cooperativaQuery = new mongoose.Types.ObjectId(cooperativaId);
-      
-      events = await Event.find({
+
+      // Preparar la consulta de eventos
+      const eventQuery = {
         cooperativaId: cooperativaQuery,
-        $and: [
-          {
-            $or: [
-              { startDate: { $gte: startDate, $lte: endDate } },
-              { endDate: { $gte: startDate, $lte: endDate } }
-            ]
-          },
-          {
-            $or: [
-              { isPublic: true },
-              { attendees: userId },
-              { createdBy: userId },
-              { invitedMembers: userId }
-            ]
-          }
+        $or: [
+          { startDate: { $gte: startDate, $lte: endDate } },
+          { endDate: { $gte: startDate, $lte: endDate } }
         ]
-      }).sort({ startDate: 1 });
+      };
+
+      // Si hay userId válido, agregarlo a los filtros
+      if (userId && validateObjectId(userId)) {
+        const userIdQuery = new mongoose.Types.ObjectId(userId);
+        eventQuery.$or.push(
+          { isPublic: true },
+          { attendees: userIdQuery },
+          { createdBy: userIdQuery },
+          { invitedMembers: userIdQuery }
+        );
+      } else {
+        // Si no hay userId válido, solo mostrar eventos públicos
+        eventQuery.isPublic = true;
+      }
+
+      events = await Event.find(eventQuery).sort({ startDate: 1 });
       
       // Get members for admin functions
       members = await User.find({

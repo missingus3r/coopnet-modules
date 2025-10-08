@@ -9,13 +9,12 @@
     <meta name="csrf-token" content="">
 </head>
 <body class="modular-view <%= darkMode ? 'dark-mode' : '' %>">
-    <div class="modular-header">
-        <a href="/news?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn-back">
-            <i class="material-icons">arrow_back</i> Volver a Novedades
-        </a>
-    </div>
-
     <div class="news-detail-container">
+        <div class="header-actions">
+            <a href="/news?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn-back">
+                <i class="material-icons">arrow_back</i> Volver a Novedades
+            </a>
+        </div>
         <article class="news-article">
             <header class="article-header">
                 <% if (news.priority !== 'normal') { %>
@@ -134,12 +133,13 @@
             color: #333;
         }
 
-        .modular-header {
+        .header-actions {
+            margin-bottom: 2rem;
+            padding: 1rem;
             background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1rem 2rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         }
 
         .btn-back {
@@ -409,9 +409,8 @@
             background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
         }
 
-        .dark-mode .modular-header {
+        .dark-mode .header-actions {
             background: rgba(45, 55, 72, 0.95);
-            border-bottom-color: rgba(255, 255, 255, 0.1);
         }
 
         .dark-mode .btn-back {

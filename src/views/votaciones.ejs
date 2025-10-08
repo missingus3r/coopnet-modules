@@ -9,17 +9,17 @@
 </head>
 <body>
     <div class="container">
-        <div class="page-header">
-            <h1 class="page-title">Votaciones</h1>
-            <p class="page-description">Participa en las decisiones importantes de la cooperativa</p>
-            <% if (user.isAdmin === true) { %>
-            <button id="create-vote-btn" class="btn btn-primary">Crear Votación</button>
-            <% } %>
-        </div>
-
         <div class="votaciones-container">
             <section class="active-votes">
-                <h2>Votaciones Activas</h2>
+                <div class="section-header">
+                    <h2>Votaciones Activas</h2>
+                    <% if (user.isAdmin === true) { %>
+                    <button id="create-vote-btn" class="btn btn-primary">
+                        <i class="material-icons">add</i>
+                        Crear Votación
+                    </button>
+                    <% } %>
+                </div>
                 <% if (active && active.length > 0) { %>
                     <% active.forEach(vote => { %>
                     <% const counts = (function(){ const c={Sí:0,No:0,'Abstención':0}; (vote.votes||[]).forEach(v=>c[v.option]++); return c; })(); %>
@@ -160,35 +160,27 @@
             padding: 2rem;
         }
 
-        .page-header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 2.5rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-
-        .page-title {
-            margin: 0 0 0.5rem 0;
-            font-size: 2.5rem;
-            color: #2d3748;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .page-description {
-            margin: 0 0 1.5rem 0;
-            color: #64748b;
-            font-size: 1.125rem;
-        }
-
         .votaciones-container {
             display: grid;
             gap: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .section-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         section h2 {
@@ -307,6 +299,7 @@
             border-radius: 8px;
             font-size: 1rem;
             transition: all 0.3s ease;
+            box-sizing: border-box;
         }
 
         .vote-represent select:focus {
@@ -391,6 +384,7 @@
             text-decoration: none;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 0.5rem;
             transition: all 0.3s ease;
             border: none;
@@ -536,6 +530,12 @@
             font-size: 1rem;
             transition: all 0.3s ease;
             font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
         }
 
         .form-group input:focus,
@@ -549,14 +549,6 @@
         @media (max-width: 768px) {
             .container {
                 padding: 1rem;
-            }
-
-            .page-header {
-                padding: 1.5rem;
-            }
-
-            .page-title {
-                font-size: 1.75rem;
             }
 
             .vote-item h3 {

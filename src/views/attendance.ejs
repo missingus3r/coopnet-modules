@@ -9,10 +9,6 @@
     <meta name="csrf-token" content="">
 </head>
 <body class="modular-view <%= darkMode ? 'dark-mode' : '' %>">
-    <div class="modular-header">
-        <h1><i class="material-icons">how_to_reg</i> Asistencia - <%= cooperativaName %></h1>
-    </div>
-
     <div class="attendance-container">
         <% if (isAdmin) { %>
             <!-- Admin View -->
@@ -461,28 +457,6 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             color: #333;
-        }
-
-        .modular-header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .modular-header h1 {
-            margin: 0;
-            font-size: 1.75rem;
-            color: #2d3748;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .modular-header h1 .material-icons {
-            font-size: 2rem;
-            color: #667eea;
         }
 
         .attendance-container {
@@ -1012,15 +986,6 @@
         /* Dark mode */
         .dark-mode {
             background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
-        }
-
-        .dark-mode .modular-header {
-            background: rgba(45, 55, 72, 0.95);
-            border-bottom-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .dark-mode .modular-header h1 {
-            color: #f7fafc;
         }
 
         .dark-mode .admin-attendance-header,

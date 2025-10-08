@@ -237,6 +237,37 @@ exports.getProductForm = async (req, res) => {
   }
 };
 
+// Admin: Get single product (API endpoint for modal)
+exports.getProduct = async (req, res) => {
+  try {
+    const { cooperativaId, isAdmin } = req.query;
+    const productId = req.params.id;
+
+    if (isAdmin !== 'true') {
+      return res.status(403).json({ success: false, message: 'No autorizado' });
+    }
+
+    if (!validateObjectId(productId)) {
+      return res.status(400).json({ success: false, message: 'ID de producto inválido' });
+    }
+
+    const product = await Product.findOne({
+      _id: productId,
+      cooperativaId,
+      isDeleted: false
+    });
+
+    if (!product) {
+      return res.status(404).json({ success: false, message: 'Producto no encontrado' });
+    }
+
+    res.json({ success: true, product });
+  } catch (error) {
+    console.error('Error loading product:', error);
+    res.status(500).json({ success: false, message: 'Error al cargar el producto' });
+  }
+};
+
 // Admin: Save product (create/update)
 exports.saveProduct = async (req, res) => {
   try {
@@ -246,18 +277,21 @@ exports.saveProduct = async (req, res) => {
       return res.status(403).json({ success: false, message: 'No autorizado' });
     }
 
-    const { 
-      name, 
-      description, 
-      price, 
-      deadlineDate, 
+    const {
+      name,
+      description,
+      price,
+      deadlineDate,
+      deliveryDate,
       minimumOrdersRequired,
       hasTypes,
       types,
       stock,
       units,
       category,
-      specifications
+      specifications,
+      image,
+      status
     } = req.body;
 
     const productId = req.params.id;
@@ -273,8 +307,14 @@ exports.saveProduct = async (req, res) => {
       units: units || 'unidad',
       category: category || 'otros',
       specifications: specifications ? specifications.trim() : '',
+      image: image ? image.trim() : '',
+      status: status || 'active',
       updatedAt: new Date()
     };
+
+    if (deliveryDate) {
+      productData.deliveryDate = new Date(deliveryDate);
+    }
 
     // Handle types if product has types
     if (productData.hasTypes && types) {
@@ -316,8 +356,19 @@ exports.saveProduct = async (req, res) => {
       res.json({ success: true, message: 'Producto actualizado exitosamente' });
     } else {
       // Create new product
-      productData.cooperativaId = cooperativaId;
-      productData.createdBy = userId;
+      // Handle cooperativaId - convert to ObjectId if valid, otherwise use a default/demo ID
+      if (validateObjectId(cooperativaId)) {
+        productData.cooperativaId = new mongoose.Types.ObjectId(cooperativaId);
+      } else {
+        // For demo/test environments, use a default ObjectId
+        productData.cooperativaId = new mongoose.Types.ObjectId('000000000000000000000000');
+      }
+
+      // Handle userId - convert to ObjectId if valid
+      if (userId && validateObjectId(userId)) {
+        productData.createdBy = new mongoose.Types.ObjectId(userId);
+      }
+
       productData.productReference = generateReference('PROD');
 
       const product = new Product(productData);

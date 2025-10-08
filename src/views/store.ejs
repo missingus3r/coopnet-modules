@@ -8,14 +8,13 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 <body class="modular-view <%= darkMode ? 'dark-mode' : '' %>">
-    <div class="modular-header">
-        <h1><i class="material-icons">storefront</i> Tienda - <%= cooperativaName %></h1>
-        <a href="/store/my-orders?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn btn-secondary">
-            <i class="material-icons">receipt_long</i> Mis Pedidos
-        </a>
-    </div>
-
     <div class="store-container">
+        <div class="header-actions">
+            <h1><i class="material-icons">storefront</i> Tienda - <%= cooperativaName %></h1>
+            <a href="/store/my-orders?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn btn-secondary">
+                <i class="material-icons">receipt_long</i> Mis Pedidos
+            </a>
+        </div>
         <!-- Category Filter -->
         <div class="category-filter">
             <button class="category-btn <%= currentCategory === 'all' ? 'active' : '' %>" onclick="filterCategory('all')">
@@ -122,18 +121,19 @@
             color: #333;
         }
 
-        .modular-header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        .header-actions {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         }
 
-        .modular-header h1 {
+        .header-actions h1 {
             margin: 0;
             font-size: 1.75rem;
             color: #2d3748;
@@ -347,11 +347,11 @@
             background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
         }
 
-        .dark-mode .modular-header {
+        .dark-mode .header-actions {
             background: rgba(45, 55, 72, 0.95);
         }
 
-        .dark-mode .modular-header h1 {
+        .dark-mode .header-actions h1 {
             color: #f7fafc;
         }
 
@@ -366,7 +366,7 @@
         }
 
         @media (max-width: 768px) {
-            .modular-header {
+            .header-actions {
                 flex-direction: column;
                 gap: 1rem;
             }

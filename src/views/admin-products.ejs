@@ -9,16 +9,13 @@
     <meta name="csrf-token" content="">
 </head>
 <body class="modular-view <%= darkMode ? 'dark-mode' : '' %>">
-    <div class="modular-header">
-        <h1><i class="material-icons">store</i> Gestión de Productos - <%= cooperativaName %></h1>
-        <div class="header-actions">
-            <a href="/products/form/new?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn btn-primary">
-                <i class="material-icons">add</i> Nuevo Producto
-            </a>
-        </div>
-    </div>
-
     <div class="admin-container">
+        <div class="header-actions">
+            <h1><i class="material-icons">store</i> Gestión de Productos - <%= cooperativaName %></h1>
+            <button onclick="openProductModal()" class="btn btn-primary">
+                <i class="material-icons">add</i> Nuevo Producto
+            </button>
+        </div>
         <!-- Statistics Cards -->
         <div class="stats-grid">
             <div class="stat-card">
@@ -114,9 +111,9 @@
                                 </div>
                             </div>
                             <div class="product-actions">
-                                <a href="/products/form/<%= product._id %>?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn-action btn-edit" title="Editar">
+                                <button onclick="editProduct('<%= product._id %>')" class="btn-action btn-edit" title="Editar">
                                     <i class="material-icons">edit</i>
-                                </a>
+                                </button>
                                 <button onclick="deleteProduct('<%= product._id %>')" class="btn-action btn-delete" title="Eliminar">
                                     <i class="material-icons">delete</i>
                                 </button>
@@ -129,9 +126,9 @@
                     <i class="material-icons">inventory_2</i>
                     <h3>No hay productos</h3>
                     <p>Aún no has creado ningún producto.</p>
-                    <a href="/products/form/new?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn btn-primary">
+                    <button onclick="openProductModal()" class="btn btn-primary">
                         <i class="material-icons">add</i> Crear Primer Producto
-                    </a>
+                    </button>
                 </div>
             <% } %>
         </div>
@@ -211,6 +208,98 @@
                 </div>
             <% } %>
         </div>
+
+        <!-- Product Modal -->
+        <div id="productModal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Nuevo Producto</h3>
+                    <button class="close-modal" onclick="closeProductModal()">
+                        <i class="material-icons">close</i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <input type="hidden" id="productId" name="productId">
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">Nombre del Producto *</label>
+                                <input type="text" id="name" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">Categoría *</label>
+                                <select id="category" name="category" required>
+                                    <option value="">Seleccionar categoría</option>
+                                    <option value="alimentos">Alimentos</option>
+                                    <option value="materiales">Materiales</option>
+                                    <option value="herramientas">Herramientas</option>
+                                    <option value="servicios">Servicios</option>
+                                    <option value="otros">Otros</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Descripción</label>
+                            <textarea id="description" name="description" rows="3"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="price">Precio *</label>
+                                <input type="number" id="price" name="price" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="stock">Stock *</label>
+                                <input type="number" id="stock" name="stock" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="units">Unidad *</label>
+                                <select id="units" name="units" required>
+                                    <option value="">Seleccionar unidad</option>
+                                    <option value="unidad">Unidad</option>
+                                    <option value="kg">Kilogramo (kg)</option>
+                                    <option value="litro">Litro</option>
+                                    <option value="m2">Metro Cuadrado (m²)</option>
+                                    <option value="paquete">Paquete</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="deadlineDate">Fecha Límite de Pedido *</label>
+                                <input type="date" id="deadlineDate" name="deadlineDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="deliveryDate">Fecha de Entrega</label>
+                                <input type="date" id="deliveryDate" name="deliveryDate">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="image">URL de Imagen</label>
+                            <input type="url" id="image" name="image" placeholder="https://ejemplo.com/imagen.jpg">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="status">Estado *</label>
+                            <select id="status" name="status" required>
+                                <option value="active">Activo</option>
+                                <option value="inactive">Inactivo</option>
+                            </select>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" onclick="closeProductModal()">Cancelar</button>
+                            <button type="submit" class="btn btn-primary">Guardar Producto</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -279,6 +368,107 @@
                 alert('Error al actualizar el pedido');
             }
         }
+
+        // Product Modal Functions
+        function openProductModal(productId = null) {
+            const modal = document.getElementById('productModal');
+            const form = document.getElementById('productForm');
+            const title = document.getElementById('modalTitle');
+
+            form.reset();
+            document.getElementById('productId').value = '';
+
+            if (productId) {
+                title.textContent = 'Editar Producto';
+                loadProductData(productId);
+            } else {
+                title.textContent = 'Nuevo Producto';
+            }
+
+            modal.style.display = 'flex';
+            document.body.classList.add('modal-open');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            modal.style.display = 'none';
+            document.body.classList.remove('modal-open');
+        }
+
+        async function editProduct(productId) {
+            openProductModal(productId);
+        }
+
+        async function loadProductData(productId) {
+            try {
+                const queryParams = new URLSearchParams(window.location.search);
+                const response = await fetch(`/products/${productId}?${queryParams}`);
+                const result = await response.json();
+
+                if (result.success && result.product) {
+                    const product = result.product;
+                    document.getElementById('productId').value = product._id;
+                    document.getElementById('name').value = product.name || '';
+                    document.getElementById('category').value = product.category || '';
+                    document.getElementById('description').value = product.description || '';
+                    document.getElementById('price').value = product.price || 0;
+                    document.getElementById('stock').value = product.stock || 0;
+                    document.getElementById('units').value = product.units || '';
+                    document.getElementById('deadlineDate').value = product.deadlineDate ? new Date(product.deadlineDate).toISOString().split('T')[0] : '';
+                    document.getElementById('deliveryDate').value = product.deliveryDate ? new Date(product.deliveryDate).toISOString().split('T')[0] : '';
+                    document.getElementById('image').value = product.image || '';
+                    document.getElementById('status').value = product.status || 'active';
+                } else {
+                    alert('Error al cargar el producto');
+                    closeProductModal();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al cargar el producto');
+                closeProductModal();
+            }
+        }
+
+        // Form submission
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            const productId = data.productId || 'new';
+            delete data.productId;
+
+            try {
+                const queryParams = new URLSearchParams(window.location.search);
+                const response = await fetch(`/products/${productId}?${queryParams}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Producto guardado exitosamente');
+                    closeProductModal();
+                    location.reload();
+                } else {
+                    alert('Error al guardar el producto: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al guardar el producto');
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('productModal').addEventListener('click', (e) => {
+            if (e.target.id === 'productModal') {
+                closeProductModal();
+            }
+        });
     </script>
 
     <style>
@@ -291,18 +481,19 @@
             color: #333;
         }
 
-        .modular-header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            padding: 1.5rem 2rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        .header-actions {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         }
 
-        .modular-header h1 {
+        .header-actions h1 {
             margin: 0;
             font-size: 1.75rem;
             color: #2d3748;
@@ -311,7 +502,7 @@
             gap: 0.75rem;
         }
 
-        .modular-header h1 .material-icons {
+        .header-actions h1 .material-icons {
             font-size: 2rem;
             color: #667eea;
         }
@@ -741,12 +932,11 @@
             background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
         }
 
-        .dark-mode .modular-header {
+        .dark-mode .header-actions {
             background: rgba(45, 55, 72, 0.95);
-            border-bottom-color: rgba(255, 255, 255, 0.1);
         }
 
-        .dark-mode .modular-header h1 {
+        .dark-mode .header-actions h1 {
             color: #f7fafc;
         }
 
@@ -775,7 +965,7 @@
         }
 
         @media (max-width: 768px) {
-            .modular-header {
+            .header-actions {
                 flex-direction: column;
                 gap: 1rem;
                 text-align: center;
@@ -798,6 +988,183 @@
                 gap: 1rem;
                 text-align: center;
             }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 1rem;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            margin: 2rem auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        .modal-large {
+            max-width: 900px;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+
+        .dark-mode .modal-content {
+            background: rgba(45, 55, 72, 0.98);
+        }
+
+        .dark-mode .modal-body {
+            background: rgba(45, 55, 72, 0.98);
+        }
+
+        .dark-mode .form-group label {
+            color: #cbd5e0;
+        }
+
+        .dark-mode .form-group input,
+        .dark-mode .form-group select,
+        .dark-mode .form-group textarea {
+            background: rgba(26, 32, 44, 0.5);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+
+        .dark-mode .modal-actions,
+        .dark-mode .modal-header {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-open {
+            overflow: hidden;
         }
     </style>
 </body>

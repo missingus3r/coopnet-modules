@@ -123,7 +123,6 @@ const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`🚀 Dashboard Modular running on port ${PORT}`);
   console.log(`📖 API Documentation: http://localhost:${PORT}/`);
-  console.log(`🔐 Access Token: ${process.env.ACCESS_TOKEN}`);
 });
 
 module.exports = app;

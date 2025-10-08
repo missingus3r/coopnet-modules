@@ -10,6 +10,7 @@ router.use(checkModularAuth);
 router.get('/', adminProductsController.getProductsDashboard);
 router.get('/list', adminProductsController.getProducts);
 router.get('/form/:id', adminProductsController.getProductForm);
+router.get('/:id', adminProductsController.getProduct);
 router.post('/:id', adminProductsController.saveProduct);
 router.delete('/:id', adminProductsController.deleteProduct);
 

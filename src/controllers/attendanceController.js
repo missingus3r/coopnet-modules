@@ -97,19 +97,22 @@ exports.getAttendancePage = async (req, res) => {
       });
 
       // Get events with location requirements
-      const eventsWithLocation = await Event.find({
-        cooperativaId,
-        location: { $exists: true, $ne: '' },
-        $or: [
-          { requiresCheckIn: true },
-          { requiresCheckOut: true }
-        ],
-        status: 'scheduled',
-        startDate: { 
-          $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-          $lte: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-        }
-      }).sort({ startDate: -1 });
+      let eventsWithLocation = [];
+      if (validateObjectId(cooperativaId)) {
+        eventsWithLocation = await Event.find({
+          cooperativaId: new mongoose.Types.ObjectId(cooperativaId),
+          location: { $exists: true, $ne: '' },
+          $or: [
+            { requiresCheckIn: true },
+            { requiresCheckOut: true }
+          ],
+          status: 'scheduled',
+          startDate: {
+            $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+            $lte: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+          }
+        }).sort({ startDate: -1 });
+      }
 
       return res.render('attendance', {
         title: 'Asistencia',
@@ -121,6 +124,10 @@ exports.getAttendancePage = async (req, res) => {
         eventsWithLocation,
         todayTotalHours: Math.round(todayTotalHours * 10) / 10,
         avgHoursPerDay: 0, // Simplified for now
+        geofence: null, // Admin view doesn't need geofence
+        currentActivities: [], // Admin view doesn't need current activities
+        history: [], // Admin view doesn't need history
+        nextType: null, // Admin view doesn't need nextType
         query: req.query,
         isModular: true,
         darkMode: req.query.darkMode === 'true' // Add dark mode from URL parameter
@@ -128,10 +135,13 @@ exports.getAttendancePage = async (req, res) => {
 
     } else {
       // Regular user view - show their own attendance
-      const history = await Attendance.find({
-        userId,
-        origin: 'gps'
-      }).sort({ timestamp: -1 }).limit(50);
+      let history = [];
+      if (validateObjectId(userId)) {
+        history = await Attendance.find({
+          userId: new mongoose.Types.ObjectId(userId),
+          origin: 'gps'
+        }).sort({ timestamp: -1 }).limit(50);
+      }
 
       // Get geofence for this cooperativa
       let geofence = null;
@@ -168,9 +178,14 @@ exports.getAttendancePage = async (req, res) => {
         isAdmin: userIsAdmin,
         history: history.map(h => h.toObject()),
         darkMode: req.query.darkMode === 'true', // Add dark mode from URL parameter
-        geofence: geofence?.toObject(),
+        geofence: geofence?.toObject() || null,
         currentActivities: currentActivities.map(a => a.toObject()),
         nextType,
+        members: [], // User view doesn't need members
+        entries: [], // User view doesn't need entries
+        eventsWithLocation: [], // User view doesn't need eventsWithLocation
+        todayTotalHours: 0, // User view doesn't need todayTotalHours
+        avgHoursPerDay: 0, // User view doesn't need avgHoursPerDay
         query: req.query,
         isModular: true
       });
@@ -193,9 +208,13 @@ exports.punchAttendance = async (req, res) => {
       return res.status(400).json({ error: 'Coordenadas requeridas' });
     }
 
+    if (!validateObjectId(userId)) {
+      return res.status(400).json({ error: 'Usuario inválido' });
+    }
+
     // Get last entry to determine next type
     const lastEntry = await Attendance.findOne({
-      userId,
+      userId: new mongoose.Types.ObjectId(userId),
       origin: 'gps'
     }).sort({ timestamp: -1 });
 
@@ -214,7 +233,7 @@ exports.punchAttendance = async (req, res) => {
     }
 
     const attendance = new Attendance({
-      userId,
+      userId: new mongoose.Types.ObjectId(userId),
       origin: 'gps',
       type,
       timestamp: new Date(),
@@ -248,6 +267,14 @@ exports.punchActivityAttendance = async (req, res) => {
       return res.status(400).json({ error: 'Datos incompletos' });
     }
 
+    if (!validateObjectId(userId)) {
+      return res.status(400).json({ error: 'Usuario inválido' });
+    }
+
+    if (!validateObjectId(activityId)) {
+      return res.status(400).json({ error: 'Actividad inválida' });
+    }
+
     // Get the event
     const event = await Event.findById(activityId);
     if (!event) {
@@ -270,8 +297,8 @@ exports.punchActivityAttendance = async (req, res) => {
     }
 
     const attendance = new Attendance({
-      userId,
-      eventId: activityId,
+      userId: new mongoose.Types.ObjectId(userId),
+      eventId: new mongoose.Types.ObjectId(activityId),
       origin: 'gps',
       type: type === 'checkin' ? 'IN' : 'OUT',
       timestamp: new Date(),
@@ -308,9 +335,17 @@ exports.addEntry = async (req, res) => {
       return res.status(400).json({ error: 'Datos incompletos' });
     }
 
+    if (!validateObjectId(userId)) {
+      return res.status(400).json({ error: 'Usuario inválido' });
+    }
+
+    if (eventId && !validateObjectId(eventId)) {
+      return res.status(400).json({ error: 'Evento inválido' });
+    }
+
     const entry = new Attendance({
-      userId,
-      eventId: eventId || undefined,
+      userId: new mongoose.Types.ObjectId(userId),
+      eventId: eventId ? new mongoose.Types.ObjectId(eventId) : undefined,
       origin: 'manual',
       type: markType === 'checkin' ? 'IN' : 'OUT',
       timestamp: new Date(markTime),

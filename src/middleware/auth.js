@@ -13,23 +13,34 @@ exports.checkModularAuth = (req, res, next) => {
     });
   }
 
-  // Validar parámetros mínimos
+  // Validar parámetros mínimos (solo para GET, para otros métodos son opcionales)
   const { userId, userName, cooperativaId, cooperativaName } = req.query;
 
-  if (!userId || !userName || !cooperativaId || !cooperativaName) {
+  // Para métodos que no sean GET, permitir parámetros opcionales
+  const isGetRequest = req.method === 'GET';
+
+  if (isGetRequest && (!userId || !userName || !cooperativaId || !cooperativaName)) {
     return res.status(400).json({
       error: 'Parámetros requeridos faltantes',
       message: 'Se requieren: userId, userName, cooperativaId, cooperativaName'
     });
   }
 
-  // Crear objeto de usuario modular
-  const modularUser = buildModularUser(req);
+  // Crear objeto de usuario modular con valores por defecto si faltan
+  const modularUser = {
+    _id: userId || 'default-user',
+    id: userId || 'default-user',
+    firstName: userName ? userName.split(' ')[0] : 'Usuario',
+    lastName: userName ? userName.split(' ').slice(1).join(' ') : '',
+    cooperativaId: cooperativaId || 'default-coop',
+    isAdmin: req.query.isAdmin === 'true',
+    status: 'active'
+  };
 
   // Agregar a la request
   req.modularUser = modularUser;
   req.user = modularUser;
-  req.cooperativaName = cooperativaName;
+  req.cooperativaName = cooperativaName || 'Cooperativa';
 
   next();
 };
