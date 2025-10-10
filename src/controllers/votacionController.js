@@ -27,21 +27,33 @@ exports.getVotaciones = async (req, res) => {
     
     let votes = [];
     let participants = [];
-    
+
+    // Check if participants come as base64 in URL
+    if (req.query.participants) {
+      try {
+        const decoded = Buffer.from(req.query.participants, 'base64').toString('utf-8');
+        participants = JSON.parse(decoded);
+      } catch (e) {
+        console.error('Error decoding participants from base64:', e);
+      }
+    }
+
     if (validateObjectId(cooperativaId)) {
       const cooperativaQuery = new mongoose.Types.ObjectId(cooperativaId);
-      
+
       votes = await Vote.find({ cooperativa: cooperativaQuery })
         .sort({ createdAt: -1 })
         .lean();
-      
-      // Get participants for proposer dropdown (exclude admin)
-      participants = await User.find({ 
-        cooperativaId: cooperativaQuery,
-        role: { $ne: 'cooperativa-admin' } // Exclude admin from voting members
-      })
-        .select('firstName lastName')
-        .lean();
+
+      // Get participants for proposer dropdown (exclude admin) - only if not provided via URL
+      if (participants.length === 0) {
+        participants = await User.find({
+          cooperativaId: cooperativaQuery,
+          role: { $ne: 'cooperativa-admin' } // Exclude admin from voting members
+        })
+          .select('firstName lastName')
+          .lean();
+      }
     }
     
     // Split active and past

@@ -28,7 +28,18 @@ exports.getAttendancePage = async (req, res) => {
     if (userIsAdmin) {
       // Admin view - get all members and their attendance data
       let members = [];
-      if (validateObjectId(cooperativaId)) {
+
+      // Check if members come as base64 in URL
+      if (req.query.members) {
+        try {
+          const decoded = Buffer.from(req.query.members, 'base64').toString('utf-8');
+          members = JSON.parse(decoded);
+        } catch (e) {
+          console.error('Error decoding members from base64:', e);
+        }
+      }
+
+      if (members.length === 0 && validateObjectId(cooperativaId)) {
         members = await User.find({
           cooperativaId: new mongoose.Types.ObjectId(cooperativaId),
           role: 'user' // Only regular users, exclude cooperativa-admin

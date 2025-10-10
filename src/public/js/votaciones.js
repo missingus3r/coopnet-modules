@@ -13,7 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function resetCreateModal() {
     if (!modal || !createForm || !modalHeaderTitle || !submitBtn) return;
     modalHeaderTitle.textContent = 'Crear Votación';
-    createForm.action = '/votaciones';
+    // Include query params in form action
+    createForm.action = '/votaciones' + window.location.search;
     createForm.querySelector('input[name="_method"]').value = 'POST';
     submitBtn.textContent = 'Crear';
     createForm.reset();
@@ -143,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       // Populate form with existing data
       modalHeaderTitle.textContent = 'Editar Votación';
-      createForm.action = `/votaciones/${voteId}`;
+      createForm.action = `/votaciones/${voteId}` + window.location.search;
       createForm.querySelector('input[name="_method"]').value = 'PUT';
       createForm.querySelector('#title').value = title;
       createForm.querySelector('#details').value = details || '';

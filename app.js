@@ -13,9 +13,7 @@ const { sanitizeMiddleware, securityHeaders } = require('./src/middleware/saniti
 // Import routes
 const agendaRoutes = require('./src/routes/agenda');
 const asistenciaRoutes = require('./src/routes/asistencia');
-const acercaDeRoutes = require('./src/routes/acerca-de');
 const votacionesRoutes = require('./src/routes/votaciones');
-const comisionesRoutes = require('./src/routes/comisiones');
 const newsRoutes = require('./src/routes/news');
 const productsRoutes = require('./src/routes/products');
 const storeRoutes = require('./src/routes/store');
@@ -49,12 +47,10 @@ connectDB();
 // Routes
 app.use('/agenda', agendaRoutes);
 app.use('/asistencia', asistenciaRoutes);
-app.use('/acerca-de', acercaDeRoutes);
 app.use('/news', newsRoutes);
 app.use('/products', productsRoutes);
 app.use('/store', storeRoutes);
 app.use('/', votacionesRoutes);
-app.use('/', comisionesRoutes);
 
 // Root redirect
 app.get('/', (req, res) => {
@@ -67,16 +63,14 @@ app.get('/', (req, res) => {
       news: '/news?token=TOKEN&userId=ID&userName=NAME&cooperativaId=COOP_ID&cooperativaName=COOP_NAME',
       products: '/products?token=TOKEN&userId=ID&userName=NAME&cooperativaId=COOP_ID&cooperativaName=COOP_NAME&isAdmin=true',
       store: '/store?token=TOKEN&userId=ID&userName=NAME&cooperativaId=COOP_ID&cooperativaName=COOP_NAME',
-      votaciones: '/votaciones?token=TOKEN&userId=ID&userName=NAME&cooperativaId=COOP_ID&cooperativaName=COOP_NAME',
-      comisiones: '/commissions?token=TOKEN&userId=ID&userName=NAME&cooperativaId=COOP_ID&cooperativaName=COOP_NAME',
-      'acerca-de': '/acerca-de?token=TOKEN'
+      votaciones: '/votaciones?token=TOKEN&userId=ID&userName=NAME&cooperativaId=COOP_ID&cooperativaName=COOP_NAME'
     },
     requiredParams: {
       token: 'Access token (configured in .env)',
-      userId: 'User ID from database (not required for acerca-de)',
-      userName: 'Display name for user (not required for acerca-de)',
-      cooperativaId: 'Cooperativa ID from database (not required for acerca-de)',
-      cooperativaName: 'Display name for cooperativa (not required for acerca-de)',
+      userId: 'User ID from database',
+      userName: 'Display name for user',
+      cooperativaId: 'Cooperativa ID from database',
+      cooperativaName: 'Display name for cooperativa',
       isAdmin: 'Optional: "true" for admin access (default: false)'
     },
     examples: {
@@ -84,9 +78,7 @@ app.get('/', (req, res) => {
       news: '/news?token=ABC123_MODULAR_TOKEN&userId=507f1f77bcf86cd799439011&userName=Juan%20Pérez&cooperativaId=507f1f77bcf86cd799439012&cooperativaName=Mi%20Cooperativa',
       products: '/products?token=ABC123_MODULAR_TOKEN&userId=507f1f77bcf86cd799439011&userName=Juan%20Pérez&cooperativaId=507f1f77bcf86cd799439012&cooperativaName=Mi%20Cooperativa&isAdmin=true',
       store: '/store?token=ABC123_MODULAR_TOKEN&userId=507f1f77bcf86cd799439011&userName=Juan%20Pérez&cooperativaId=507f1f77bcf86cd799439012&cooperativaName=Mi%20Cooperativa',
-      votaciones: '/votaciones?token=ABC123_MODULAR_TOKEN&userId=507f1f77bcf86cd799439011&userName=Juan%20Pérez&cooperativaId=507f1f77bcf86cd799439012&cooperativaName=Mi%20Cooperativa',
-      comisiones: '/commissions?token=ABC123_MODULAR_TOKEN&userId=507f1f77bcf86cd799439011&userName=Juan%20Pérez&cooperativaId=507f1f77bcf86cd799439012&cooperativaName=Mi%20Cooperativa',
-      'acerca-de': '/acerca-de?token=ABC123_MODULAR_TOKEN'
+      votaciones: '/votaciones?token=ABC123_MODULAR_TOKEN&userId=507f1f77bcf86cd799439011&userName=Juan%20Pérez&cooperativaId=507f1f77bcf86cd799439012&cooperativaName=Mi%20Cooperativa'
     }
   });
 });
@@ -105,7 +97,7 @@ app.use((req, res) => {
   res.status(404).json({
     error: 'Endpoint no encontrado',
     message: 'Verifica la URL y los parámetros requeridos',
-    availableEndpoints: ['/agenda', '/asistencia', '/news', '/products', '/store', '/votaciones', '/commissions', '/acerca-de']
+    availableEndpoints: ['/agenda', '/asistencia', '/news', '/products', '/store', '/votaciones']
   });
 });
 

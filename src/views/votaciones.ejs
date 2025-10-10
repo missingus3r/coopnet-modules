@@ -66,7 +66,11 @@
                     </div>
                     <% }); %>
                 <% } else { %>
-                    <p>No hay votaciones activas.</p>
+                    <div class="empty-state-votes">
+                        <i class="material-icons">how_to_vote</i>
+                        <h3>No hay votaciones activas</h3>
+                        <p>Actualmente no hay votaciones en curso.</p>
+                    </div>
                 <% } %>
             </section>
 
@@ -98,7 +102,11 @@
                     </div>
                     <% }); %>
                 <% } else { %>
-                    <p>No hay votaciones anteriores.</p>
+                    <div class="empty-state-votes">
+                        <i class="material-icons">history</i>
+                        <h3>No hay votaciones anteriores</h3>
+                        <p>Aún no se han realizado votaciones.</p>
+                    </div>
                 <% } %>
             </section>
         </div>
@@ -149,7 +157,7 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
             min-height: 100vh;
             color: #333;
         }
@@ -222,7 +230,7 @@
             top: 1.5rem;
             right: 1.5rem;
             padding: 0.5rem 1rem;
-            background: linear-gradient(45deg, #667eea, #764ba2);
+            background: linear-gradient(45deg, #6b7280, #4b5563);
             color: white;
             border-radius: 20px;
             font-weight: 600;
@@ -253,7 +261,7 @@
             flex: 1;
             min-width: 150px;
             padding: 1rem;
-            background: rgba(102, 126, 234, 0.1);
+            background: rgba(107, 114, 128, 0.1);
             border-radius: 12px;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -265,7 +273,7 @@
         }
 
         .vote-options label:hover {
-            background: rgba(102, 126, 234, 0.2);
+            background: rgba(107, 114, 128, 0.2);
             transform: scale(1.02);
         }
 
@@ -277,7 +285,7 @@
 
         .vote-options input[type="radio"]:checked + label,
         .vote-options label:has(input[type="radio"]:checked) {
-            background: linear-gradient(45deg, #667eea, #764ba2);
+            background: linear-gradient(45deg, #6b7280, #4b5563);
             color: white;
         }
 
@@ -304,8 +312,8 @@
 
         .vote-represent select:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #6b7280;
+            box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.1);
         }
 
         .submit-vote-btn {
@@ -377,6 +385,32 @@
             min-width: 30px;
         }
 
+        .empty-state-votes {
+            text-align: center;
+            padding: 3rem 2rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-state-votes .material-icons {
+            font-size: 4rem;
+            color: #cbd5e0;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state-votes h3 {
+            margin: 0 0 0.5rem 0;
+            color: #2d3748;
+            font-size: 1.25rem;
+        }
+
+        .empty-state-votes p {
+            color: #64748b;
+            margin: 0;
+        }
+
         .btn {
             padding: 0.75rem 1.5rem;
             border-radius: 8px;
@@ -393,23 +427,23 @@
         }
 
         .btn-primary {
-            background: linear-gradient(45deg, #667eea, #764ba2);
+            background: linear-gradient(45deg, #6b7280, #4b5563);
             color: white;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.4);
         }
 
         .btn-secondary {
             background: rgba(255, 255, 255, 0.9);
-            color: #667eea;
-            border: 2px solid #667eea;
+            color: #6b7280;
+            border: 2px solid #6b7280;
         }
 
         .btn-secondary:hover {
-            background: #667eea;
+            background: #6b7280;
             color: white;
         }
 
@@ -473,7 +507,7 @@
             align-items: center;
             padding: 1.5rem 2rem;
             border-bottom: 1px solid #e5e7eb;
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            background: linear-gradient(135deg, #6b7280, #4b5563);
             border-radius: 20px 20px 0 0;
         }
 
@@ -542,8 +576,8 @@
         .form-group select:focus,
         .form-group textarea:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #6b7280;
+            box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.1);
         }
 
         @media (max-width: 768px) {

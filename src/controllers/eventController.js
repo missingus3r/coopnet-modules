@@ -141,10 +141,10 @@ exports.createEvent = async (req, res) => {
       title,
       description: description || '',
       location: location || '',
-      cooperativaId,
+      cooperativaId: new mongoose.Types.ObjectId(cooperativaId),
       startDate: startDateTime,
       endDate: endDateTime,
-      createdBy: userId,
+      createdBy: validateObjectId(userId) ? new mongoose.Types.ObjectId(userId) : null,
       color: req.body.color || '#1976D2',
       eventType: req.body.eventType || 'meeting',
       category: req.body.category || 'general',
@@ -190,17 +190,17 @@ exports.getEventDetails = async (req, res) => {
     if (!validateObjectId(eventId) || !validateObjectId(cooperativaId)) {
       return res.status(400).json({ error: 'ID inválido' });
     }
-    
+
     const event = await Event.findOne({
-      _id: eventId,
-      cooperativaId
+      _id: new mongoose.Types.ObjectId(eventId),
+      cooperativaId: new mongoose.Types.ObjectId(cooperativaId)
     }).populate('createdBy', 'firstName lastName')
       .populate('attendees.userId', 'firstName lastName');
-    
+
     if (!event) {
       return res.status(404).json({ error: 'Evento no encontrado' });
     }
-    
+
     res.json({ success: true, event });
   } catch (error) {
     console.error('Error getting event details:', error);
@@ -221,31 +221,31 @@ exports.updateEvent = async (req, res) => {
     if (!validateObjectId(eventId) || !validateObjectId(cooperativaId)) {
       return res.status(400).json({ error: 'ID inválido' });
     }
-    
+
     const event = await Event.findOne({
-      _id: eventId,
-      cooperativaId
+      _id: new mongoose.Types.ObjectId(eventId),
+      cooperativaId: new mongoose.Types.ObjectId(cooperativaId)
     });
-    
+
     if (!event) {
       return res.status(404).json({ error: 'Evento no encontrado' });
     }
-    
+
     // Update fields
     const allowedFields = [
       'title', 'description', 'location', 'startDate', 'endDate',
       'color', 'eventType', 'category', 'isPublic', 'requiresCheckIn',
       'requiresCheckOut', 'hasCost', 'cost'
     ];
-    
+
     allowedFields.forEach(field => {
       if (req.body[field] !== undefined) {
         event[field] = req.body[field];
       }
     });
-    
+
     await event.save();
-    
+
     res.json({ success: true, event });
   } catch (error) {
     console.error('Error updating event:', error);
@@ -266,16 +266,16 @@ exports.deleteEvent = async (req, res) => {
     if (!validateObjectId(eventId) || !validateObjectId(cooperativaId)) {
       return res.status(400).json({ error: 'ID inválido' });
     }
-    
+
     const event = await Event.findOneAndDelete({
-      _id: eventId,
-      cooperativaId
+      _id: new mongoose.Types.ObjectId(eventId),
+      cooperativaId: new mongoose.Types.ObjectId(cooperativaId)
     });
-    
+
     if (!event) {
       return res.status(404).json({ error: 'Evento no encontrado' });
     }
-    
+
     res.json({ success: true, message: 'Evento eliminado correctamente' });
   } catch (error) {
     console.error('Error deleting event:', error);

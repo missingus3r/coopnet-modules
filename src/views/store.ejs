@@ -9,22 +9,18 @@
 </head>
 <body class="modular-view <%= darkMode ? 'dark-mode' : '' %>">
     <div class="store-container">
-        <div class="header-actions">
-            <h1><i class="material-icons">storefront</i> Tienda - <%= cooperativaName %></h1>
-            <a href="/store/my-orders?<%= Object.entries(locals).filter(([k,v]) => ['cooperativaId','cooperativaName','userName','userId','isAdmin','darkMode','token'].includes(k)).map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&') %>" class="btn btn-secondary">
-                <i class="material-icons">receipt_long</i> Mis Pedidos
-            </a>
-        </div>
         <!-- Category Filter -->
-        <div class="category-filter">
-            <button class="category-btn <%= currentCategory === 'all' ? 'active' : '' %>" onclick="filterCategory('all')">
-                Todos
-            </button>
+        <div class="category-filter-wrapper">
+            <div class="category-filter">
+                <button class="category-btn <%= currentCategory === 'all' ? 'active' : '' %>" onclick="filterCategory('all')">
+                    Todos
+                </button>
             <% categories.forEach(function(category) { %>
                 <button class="category-btn <%= currentCategory === category ? 'active' : '' %>" onclick="filterCategory('<%= category %>')">
                     <%= category.charAt(0).toUpperCase() + category.slice(1) %>
                 </button>
             <% }) %>
+            </div>
         </div>
 
         <!-- Products Grid -->
@@ -116,30 +112,9 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
             min-height: 100vh;
             color: #333;
-        }
-
-        .header-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding: 1.5rem;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .header-actions h1 {
-            margin: 0;
-            font-size: 1.75rem;
-            color: #2d3748;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
         }
 
         .store-container {
@@ -148,16 +123,20 @@
             margin: 0 auto;
         }
 
+        .category-filter-wrapper {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
         .category-filter {
             display: flex;
             flex-wrap: wrap;
             gap: 0.75rem;
-            margin-bottom: 2rem;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            padding: 1rem;
-            border-radius: 12px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            flex: 1;
         }
 
         .category-btn {
@@ -172,12 +151,12 @@
         }
 
         .category-btn:hover {
-            background: rgba(102, 126, 234, 0.1);
-            color: #667eea;
+            background: rgba(107, 114, 128, 0.1);
+            color: #6b7280;
         }
 
         .category-btn.active {
-            background: linear-gradient(45deg, #667eea, #764ba2);
+            background: linear-gradient(45deg, #6b7280, #4b5563);
             color: white;
         }
 
@@ -225,7 +204,7 @@
             position: absolute;
             top: 0.75rem;
             left: 0.75rem;
-            background: rgba(102, 126, 234, 0.9);
+            background: rgba(107, 114, 128, 0.9);
             color: white;
             padding: 0.25rem 0.75rem;
             border-radius: 20px;
@@ -247,7 +226,7 @@
         .product-price {
             font-size: 1.5rem;
             font-weight: 700;
-            color: #667eea;
+            color: #6b7280;
             margin: 0 0 1rem 0;
         }
 
@@ -291,23 +270,23 @@
         }
 
         .btn-primary {
-            background: linear-gradient(45deg, #667eea, #764ba2);
+            background: linear-gradient(45deg, #6b7280, #4b5563);
             color: white;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.4);
         }
 
         .btn-secondary {
             background: rgba(255, 255, 255, 0.9);
-            color: #667eea;
-            border: 2px solid #667eea;
+            color: #6b7280;
+            border: 2px solid #6b7280;
         }
 
         .btn-secondary:hover {
-            background: #667eea;
+            background: #6b7280;
             color: white;
         }
 
@@ -347,15 +326,7 @@
             background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
         }
 
-        .dark-mode .header-actions {
-            background: rgba(45, 55, 72, 0.95);
-        }
-
-        .dark-mode .header-actions h1 {
-            color: #f7fafc;
-        }
-
-        .dark-mode .category-filter,
+        .dark-mode .category-filter-wrapper,
         .dark-mode .product-card,
         .dark-mode .empty-state {
             background: rgba(45, 55, 72, 0.95);
@@ -366,9 +337,9 @@
         }
 
         @media (max-width: 768px) {
-            .header-actions {
+            .category-filter-wrapper {
                 flex-direction: column;
-                gap: 1rem;
+                align-items: stretch;
             }
 
             .products-grid {
