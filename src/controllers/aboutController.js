@@ -6,7 +6,7 @@ exports.getAbout = async (req, res) => {
     
     const developers = [
       { name: 'Alexis', linkedin: '', github: '' },
-      { name: 'Bruno', linkedin: '', github: '' },
+      { name: 'missingus3r', linkedin: '', github: '' },
       { name: 'Nahuel', linkedin: '', github: '' },
       { name: 'Enzo', linkedin: '', github: '' },
       { name: 'Alejandro', linkedin: '', github: '' }
